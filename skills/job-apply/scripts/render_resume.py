@@ -3,9 +3,11 @@
 
 사용: python3 render_resume.py <지원폴더>/resume.yaml [-o 출력.pdf] [--theme 프리셋]
 
-- 이름·연락처·경력 기간·직함·학력·자격·어학·수상은 profile.yaml 에서 가져온다.
+- 이름·연락처·경력 기간·직함·학력·자격·어학·활동·수상·장학은 profile.yaml 에서 가져온다.
 - 공고마다 달라지는 내용(머리말, 경력 세부 항목, 프로젝트, 기술)은 resume.yaml 에 쓴다.
 - 어학·수상은 rules.yaml 규칙으로 거른다 (예: TOEIC 미기재, 미확인 수상 제외).
+- 활동·수상·장학은 verified 가 원본·사용자·부분인 것만 넣는다. resume.yaml 의 exclude_activities 로 이번만 뺄 수 있다.
+- resume.yaml 의 blind: true 면 학력 줄에서 학교명을 빼고, 학교명·blind_forbid 단어가 남으면 멈춘다 (blind.py).
 - resume.yaml 의 layout: compact 면 1쪽용 촘촘한 배치, lang: en 이면 영문 이력서
   (profile.yaml 의 *_en 값을 쓰고, 한글뿐인 값에 영문이 없으면 어떤 값이 필요한지 알려 주고 멈춘다).
 """
@@ -20,12 +22,17 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import yaml  # noqa: E402
 
+import blind  # noqa: E402
 from config import profile, rules  # noqa: E402
 from pdf_base import (LABELS, RESUME_COMPACT_CSS, RESUME_CSS, chips, contact_html, doc, e, link, render,  # noqa: E402
                       set_theme, when, ym)
 
 AWARD_OK = {"원본", "사용자", "부분"}  # SKILL.md 1장: 원본·사용자 확인 값은 쓴다. 2차·미확인은 뺀다
 HANGUL = re.compile(r"[가-힣]")
+# pdf_base.LABELS 에 없는 섹션 이름
+SECTION = {"ko": {"activities": "활동", "awards_scholarships": "수상, 장학", "scholarships": "장학", "scholarship": "장학"},
+           "en": {"activities": "Activities", "awards_scholarships": "Awards, Scholarships", "scholarships": "Scholarships",
+                  "scholarship": "Scholarship"}}
 
 
 class Resume:
@@ -56,7 +63,7 @@ class Resume:
         et = self.v(c, "employment_type", where)
         if et and et not in small:
             parts.append(et)
-        if c.get("note"):
+        if c.get("note"):  # note 는 이력서에 그대로 찍힌다. 내부 메모는 memo 에 (렌더러가 읽지 않음)
             parts.append(self.v(c, "note", where))
         return " / ".join(parts)
 
@@ -132,7 +139,11 @@ class Resume:
                 continue  # 고등학교 등은 이력서에 넣지 않는다
             w = f"education[{i}]"
             a, b = ed["period"]
-            li.append(f'<li>{when(self.ym(a), self.ym(b))}<div><b>{e(self.v(ed, "school", w))}</b> {e(self.v(ed, "major", w))}\u00a0'
+            school = "" if self.d.get("blind") else f'<b>{e(self.v(ed, "school", w))}</b> '
+            major = e(self.v(ed, "major", w))
+            if self.d.get("blind"):
+                major = f"<b>{major}</b>"
+            li.append(f'<li>{when(self.ym(a), self.ym(b))}<div>{school}{major}\u00a0'
                       f'<i>/ {e(self.v(ed, "degree", w))} {e(self.v(ed, "status", w))}</i></div></li>')
         for i, pg in enumerate(self.prof.get("education_programs", [])):
             w = f"education_programs[{i}]"
@@ -159,6 +170,34 @@ class Resume:
             li.append(f'<li><div class="when num">{e(self.ym(t["date"]))}</div><div><b>{e(t["name"])}</b> {e(t["score"])}</div></li>')
         return f'<section class="sec" style="break-inside:avoid"><h2>{self.L["education"]}</h2>\n  <ul class="rows">{"".join(li)}</ul>\n</section>'
 
+    @staticmethod
+    def tail(text: str) -> str:
+        """' / 덧붙임' 회색 꼬리. 비어 있으면 구분자도 넣지 않는다."""
+        return f'\u00a0<i>/ {e(text)}</i>' if text else ""
+
+    def activities(self) -> str:
+        skip = [str(x) for x in self.d.get("exclude_activities", [])]
+        # project_sections 에서 이미 자세히 쓴 활동(제목에 활동 이름의 낱말이 모두 든 항목)은 다시 넣지 않는다
+        written = [str(p.get("title", "")) for sec in self.d.get("project_sections", []) for p in sec.get("entries", [])]
+        li = []
+        for i, a in enumerate(self.prof.get("activities", [])):
+            name = str(a.get("name", ""))
+            covered = any(name.split() and all(tok in t for tok in name.split()) for t in written)
+            if a.get("verified") not in AWARD_OK or any(x and x in name for x in skip) or covered:
+                continue
+            w = f"activities[{i}]"
+            if a.get("period"):
+                start, end = (list(a["period"]) + [None])[:2]
+                date = when(self.ym(start), self.ym(end))
+            else:
+                date = when(self.ym(a.get("date")))
+            role = self.v(a, "role", w)
+            li.append(f'<li>{date}<div><b>{e(self.v(a, "name", w))}</b>{" " + e(role) if role else ""}'
+                      f'{self.tail(self.v(a, "org", w))}</div></li>')
+        if not li:
+            return ""
+        return f'<section class="sec" style="break-inside:avoid"><h2>{SECTION[self.lang]["activities"]}</h2>\n  <ul class="rows">{"".join(li)}</ul>\n</section>'
+
     def awards(self) -> str:
         excluded = self.rl.get("exclude_from_resume_and_letter", []) + self.d.get("exclude_awards", [])
         li = []
@@ -169,12 +208,23 @@ class Resume:
             if any(a["prize"] in ex and any(t in ex for t in tokens) for ex in excluded):
                 continue
             w = f"awards[{i}]"
-            detail = self.v(a, "project", w) + (f', {self.v(a, "role", w)}' if a.get("role") else "")
+            detail = ", ".join(x for x in (self.v(a, "project", w), self.v(a, "role", w)) if x)
             li.append(f'<li><div class="when num">{e(self.ym(a["date"]))}</div><div><span class="prize">{e(self.v(a, "prize", w))}</span> '
-                      f'<b>{e(self.v(a, "title", w))}</b>\u00a0<i>/ {e(detail)}</i></div></li>')
+                      f'<b>{e(self.v(a, "title", w))}</b>{self.tail(detail)}</div></li>')
+        n_awards = len(li)
+        for i, s in enumerate(self.prof.get("scholarships", [])):
+            if s.get("verified") not in AWARD_OK:
+                continue
+            w = f"scholarships[{i}]"
+            li.append(f'<li><div class="when num">{e(self.ym(s["date"]))}</div><div><span class="prize">{SECTION[self.lang]["scholarship"]}</span> '
+                      f'<b>{e(self.v(s, "name", w))}</b>{self.tail(self.v(s, "org", w))}</div></li>')
         if not li:
             return ""
-        return f'<section class="sec" style="break-inside:avoid"><h2>{self.L["awards"]}</h2>\n  <ul class="rows">{"".join(li)}</ul>\n</section>'
+        if len(li) == n_awards:
+            head = self.L["awards"]
+        else:
+            head = SECTION[self.lang]["awards_scholarships" if n_awards else "scholarships"]
+        return f'<section class="sec" style="break-inside:avoid"><h2>{head}</h2>\n  <ul class="rows">{"".join(li)}</ul>\n</section>'
 
     def html(self) -> str:
         name = self.prof["name"]
@@ -196,12 +246,15 @@ class Resume:
         if self.d.get("skills"):
             parts.append(self.skills())
         parts.append(self.education())
+        parts.append(self.activities())
         parts.append(self.awards())
         if self.missing:
             sys.exit("영문 이력서에 필요한 영문 값이 profile.yaml 에 없습니다. 아래 키를 채운 뒤 다시 실행하세요:\n  "
                      + "\n  ".join(dict.fromkeys(self.missing)))
         css = RESUME_CSS + (RESUME_COMPACT_CSS if self.d.get("layout") == "compact" else "")
-        return doc(self.d["title"], self.d.get("label", self.L["resume"]), css, "".join(parts), self.lang)
+        out = doc(self.d["title"], self.d.get("label", self.L["resume"]), css, "".join(parts), self.lang)
+        blind.guard(out, self.d, self.prof)
+        return out
 
 
 def build_html(data: dict) -> str:

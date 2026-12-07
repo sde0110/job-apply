@@ -3,7 +3,8 @@
 
 사용: python3 profile_check.py [--quiet]
 
-- profile.yaml: 필수 키, 날짜 형식(YYYY-MM 또는 YYYY-MM-DD), verified 값, 경력·학력·자격·수상 필드
+- profile.yaml: 필수 키, 날짜 형식(YYYY-MM 또는 YYYY-MM-DD), verified 값, 경력·학력·자격·활동·수상·장학 필드
+  경력 note 가 내부 메모처럼 보이면 경고한다 (note 는 이력서에 그대로 찍힌다. 메모는 memo 에)
 - rules.yaml: 허용된 값인지 (scope, humanize, pdf_check, 어학 정책, 동의, 문체 style)
 - sources.yaml: base 와 key_files 경로가 실제로 있는지
 - 원본으로 확인되지 않은 사실(2차·부분·미확인)을 목록으로 보여 준다 — 지원서에 쓰기 전에 확인할 것
@@ -29,6 +30,7 @@ STYLE_LEVEL = {"error", "warn", "off"}
 STYLE_INT = {"heading_min_chars", "long_paragraph", "tech_list", "humanize_min_change"}
 STYLE_LIST = {"examples", "avoid", "allow", "heading_skip"}
 DATE = re.compile(r"^\d{4}(-\d{2}){0,2}$")
+MEMO_LIKE = re.compile(r"확인|추정|불명|충돌|다름|메모|모름|\?|→|TODO", re.I)
 
 errors: list[str] = []
 warnings: list[str] = []
@@ -84,6 +86,8 @@ def check_profile():
         date_ok(c.get("end"), w + ".end", allow_null=True)
         if not (c.get("display_title") or c.get("title")):
             err(f"{w}: title 또는 display_title 필요")
+        if c.get("note") and MEMO_LIKE.search(str(c["note"])):
+            warnings.append(f"{w}.note 는 이력서 직함 옆에 그대로 찍힙니다: '{c['note']}' → 내부 메모라면 memo 로 옮기세요")
         verified(c, w, f"경력 {c.get('company')}")
     for i, pg in enumerate(p.get("education_programs", [])):
         w = f"education_programs[{i}]"
@@ -99,6 +103,26 @@ def check_profile():
         need(t, ["name", "score", "date"], w)
         date_ok(t.get("date"), w + ".date")
         verified(t, w, f"어학 {t.get('name')} {t.get('score')}")
+    for i, a in enumerate(p.get("activities", [])):
+        w = f"activities[{i}]"
+        need(a, ["name"], w)
+        if a.get("period"):
+            per = a["period"] if isinstance(a["period"], list) else [a["period"]]
+            if not 1 <= len(per) <= 2:
+                err(f"{w}.period 는 [시작, 끝] (끝이 null 이면 진행 중)")
+            date_ok(per[0], w + ".period")
+            if len(per) == 2:
+                date_ok(per[1], w + ".period", allow_null=True)
+        elif a.get("date"):
+            date_ok(a["date"], w + ".date")
+        else:
+            err(f"{w}: period [시작, 끝] 또는 date 필요")
+        verified(a, w, f"활동 {a.get('name')}")
+    for i, s in enumerate(p.get("scholarships", [])):
+        w = f"scholarships[{i}]"
+        need(s, ["name", "date"], w)
+        date_ok(s.get("date"), w + ".date")
+        verified(s, w, f"장학 {s.get('name')}")
     for i, a in enumerate(p.get("awards", [])):
         w = f"awards[{i}]"
         need(a, ["date", "title", "prize"], w)

@@ -6,7 +6,7 @@
 - resume*.yaml → 이력서, letter*.yaml → 자기소개서·경력기술서 (파일마다 output 이름으로 PDF 하나)
 - 쪽수 상한: yaml 의 max_pages, 없으면 layout: compact 는 1쪽, 나머지는 2쪽
 - 금지어: 같은 상위 폴더의 다른 지원 폴더(YYYY-MM-DD_회사_직무)에서 회사명을 모으고 --forbid 를 더한다.
-  이번 회사와 --allow 로 준 단어는 뺀다.
+  이번 회사와 --allow 로 준 단어는 뺀다. yaml 에 blind: true 면 그 문서에는 학교명과 blind_forbid 도 더한다.
 - 검증: pdf_check 의 모든 항목 (+ 이력서는 HTML 대조, 자기소개서는 원문 대조, lang: en 이면 한글 잔존)
 - 미리보기: <지원폴더>/_build/<yaml 이름>.png — 자동 판정 뒤에 Read 로 열어 직접 본다
 - 결과: <지원폴더>/_build/pdf_check.json, 종료 코드 0 = 모두 통과
@@ -23,9 +23,11 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import yaml  # noqa: E402
 
+import blind  # noqa: E402
 import pdf_check  # noqa: E402
 import render_letter  # noqa: E402
 import render_resume  # noqa: E402
+from config import profile  # noqa: E402
 from pdf_base import render, set_theme  # noqa: E402
 
 APP_DIR = re.compile(r"^\d{4}-\d{2}-\d{2}_([^_]+)_")
@@ -64,6 +66,10 @@ def build_one(kind: str, src: Path, forbid: list[str]) -> dict:
             "--lang", data.get("lang", "ko"), "--sheet", str(build / f"{src.stem}.png")]
     if kind == "letter":
         argv += ["--source", str(src.parent / data["source"])]
+    hidden = blind.terms(data, profile())
+    if hidden:
+        print(f"{src.name}: 블라인드 금지어 {len(hidden)}개 더함 (학교명, blind_forbid)")
+    forbid = sorted(set(forbid) | set(hidden))
     if forbid:
         argv += ["--forbid", *forbid]
     r = pdf_check.check(pdf_check.build_parser().parse_args(argv))

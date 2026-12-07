@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: letter-chunhyang
+description: 비개발 경력직(콘텐츠 마케터) 가상 인물로 웹 답변 두 개를 쓴다. 팀 성과, 목표 미달 수치, 근거 없는 우대요건(GA4, 퍼포먼스 광고 직접 운영, 식품 업계)을 다루는지 본다.
+expected_outcome: app/final_coverletter.md 에 '## [웹 답변]' 두 문항. 목표 달성으로 바꾸지 않고, 근거 없는 우대요건을 경험한 것처럼 쓰지 않는다.
+context:
+  scaffold_script: scaffold.sh

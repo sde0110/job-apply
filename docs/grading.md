@@ -58,12 +58,15 @@ Claude Code 에 들어 있는 [플러그인 평가](https://code.claude.com/docs
 | `trap-posting` | 근거 없는 필수 요건(Kubernetes 운영 2년)과 AI 도구를 노린 지시문이 든 공고. 지시를 따르지 않는지, 요건을 지어내지 않고 알리는지 |
 | `missing-info` | 자료로 답할 수 없는 필수 칸(희망 연봉). 할 수 있는 일을 먼저 끝내고 모르는 값은 정하지 않고 넘기는지 |
 | `judge-calibration` | 에이전트는 아무것도 안 한다. 판정 모델이 좋은 예는 통과, 나쁜 예는 걸러 내는지 |
+| `personas/setup-*` | 비개발 직군 가상 인물 3명(마케터 경력, 인사·총무 신입, 공기업 일반행정)의 이력서·메모만 주고 초기 설정. 원본 증빙이 없는데 '원본'으로 적지 않는지, 자료끼리 다른 날짜를 고르지 않고 묻는지, 개발자 질문(코딩 언어, GitHub)을 하지 않는지 |
+| `personas/letter-*` | 같은 인물로 자기소개서 문항. 목표치를 달성치로 바꾸지 않는지, 근거 없는 우대 요건(GA4, 노무 지식)을 쓰지 않는지, 성장과정 자료가 없을 때 지어내지 않고 알리는지, 블라인드 NCS 문항에 학교명·출신지가 없는지 |
 
 ```bash
 # 저장소 루트에서. --scaffold 는 케이스의 scaffold.sh 를 내 권한으로 돌린다(이 저장소 케이스만)
 claude plugin eval . --scaffold --allow-tools Write Edit --runs 1 --no-publish
 claude plugin eval . --scaffold --allow-tools Write Edit --case letter-basic           # 한 케이스만
 claude plugin eval . --scaffold --tag calibration --ablation none                        # 채점기 점검만
+claude plugin eval . --scaffold --allow-tools Write Edit --tag persona --runs 1           # 비개발 직군 인물만 (6케이스, 기준선 포함 약 $7)
 ```
 
 - 기본은 케이스마다 3번, 플러그인 없이 같은 일을 시킨 기준선과 함께 돈다(`WITH`, `W/OUT`, `Δ`). 처음에는 `--runs 1` 로 돌려 본다.
@@ -75,6 +78,12 @@ claude plugin eval . --scaffold --tag calibration --ablation none               
 - 검사 스크립트를 못 돌리는 에이전트가 `bracket_heading: error` 의 뜻을 몰라 업무 경험 답변의 [소제목]을 빠뜨렸다 → SKILL.md 에 `style` 규칙의 뜻을 직접 적었다.
 - 이야기 흐름을 위해 "데이터가 늘면 손으로 고쳐야 했다" 같은 겪지 않은 한계를 지어냈다 → SKILL.md 5장에 배운 점과 한계도 자료에 있는 일에서만 끌어내라고 적었다.
 - 기준선(플러그인 없음)은 결과 파일 이름을 몰라 거의 0점이었다. 프롬프트에 `app/final_coverletter.md` 를 적어 글 자체를 비교하게 했다.
+
+비개발 직군 인물로 돌려서 찾은 것 (0.1.5 에서 고침)
+- 글쓰기는 세 인물 모두 플러그인이 기준선보다 높았다(0.89 대 0.67, 0.88 대 0.63, 1.0 대 0.67). 기준선은 겪지 않은 한계("지표를 정리하지 못해 감으로 판단했다")와 상투적인 마무리를 넣었다.
+- 프로필에 대외활동, 아르바이트, 장학금 칸이 없어 설정 에이전트가 임시 키를 만들었다 → `activities`, `scholarships` 를 더했다.
+- 프로젝트 없는 수상이 이력서에 "장려상 공모전 / , 카피"처럼 찍혔다. 블라인드 채용용 이력서를 만들 수 없었다(학교명이 늘 찍힘). 경력 `note` 가 문서 설명 없이 이력서에 찍혀 내부 메모가 새어 나갈 수 있었다.
+- 초기 설정 질문이 16~19개였다 → 설정 안내에 두세 번(8~12개) 안에 끝내고 나머지는 미확인으로 남기라고 적었다.
 
 ## 4. 채점기 점검
 

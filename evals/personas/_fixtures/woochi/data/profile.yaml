@@ -1,0 +1,23 @@
+# 가상 인물 예제 — 실제 인물과 관계없음
+name: {ko: 전우치}
+birth_date: "1999-11-03"
+gender: 남
+contact: {phone: "010-3333-0000", phone_digits: "01033330000", email: woochi@example.com}
+form_defaults:
+  military: 군필
+  joining_date: "합격 후 즉시 입사 가능합니다."
+education:
+  - {school: 예시국립대학교, major: 행정학과, degree: 학사, status: 졸업, period: ["2018-03", "2025-08"], verified: 사용자}
+career:
+  - company: 예시구청
+    employment_type: 행정인턴
+    start: "2024-07-01"
+    end: "2024-08-31"
+    department: 민원실
+    title: 인턴
+    verified: 사용자
+activities:
+  - {name: 편의점 아르바이트, role: 야간 근무, period: ["2023-03", "2024-02"], verified: 사용자}
+certificates:
+  - {name: 한국사능력검정시험 1급, date: "2024-10-20", issuer: 국사편찬위원회, verified: 사용자}
+  - {name: 컴퓨터활용능력 2급, date: "2023-06-16", issuer: 대한상공회의소, verified: 사용자}

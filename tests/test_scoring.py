@@ -200,7 +200,17 @@ def frontmatter(path):
 class EvalSuite(unittest.TestCase):
     """claude plugin eval 케이스가 형식에 맞고, 정규식 채점이 좋은 예와 나쁜 예를 가르는지 (모델 호출 없이)."""
 
-    CASES = sorted(p for p in EVALS.iterdir() if p.is_dir() and not p.name.startswith(("_", ".")) and p.name != "results")
+    @staticmethod
+    def find_cases():
+        """evals/<케이스>/ 와 묶음 폴더 아래 evals/<묶음>/<케이스>/ (예: personas/)."""
+        def dirs(root):
+            return [p for p in sorted(root.iterdir()) if p.is_dir() and not p.name.startswith(("_", ".")) and p.name != "results"]
+        out = []
+        for d in dirs(EVALS):
+            out += [d] if (d / "case.yaml").exists() else dirs(d)
+        return out
+
+    CASES = find_cases.__func__()
     PROMPT_KEYS = {"schema_version", "name", "description", "tags", "plugins", "runs", "expected_outcome", "model",
                    "max_turns", "timeout_seconds", "allowed_tools", "append_system_prompt", "env"}
     GRADER_KEYS = {"type", "weight", "arm", "pattern", "flags", "match", "target", "tool", "input_match", "min", "max",

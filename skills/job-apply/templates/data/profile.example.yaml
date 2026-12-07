@@ -16,7 +16,7 @@ form_defaults:                                   # 지원서 반복 선택값 (�
   military: 군필
   disability: 비대상
   veteran: 비대상
-  coding_language: Python
+  coding_language: Python                       # 개발 직군 지원서에만 나오는 칸. 아니면 지운다
   interest_areas: []
   joining_date: "협의 후 조정 가능합니다."
 
@@ -32,6 +32,8 @@ career:
     department: 플랫폼팀
     title: 사원
     display_title: Backend Engineer    # 선택 (없으면 '부서 직급')
+    # note: 학점연계 인턴십          # 선택. 이력서 직함 옆에 그대로 찍힌다
+    # memo: 이력서는 03-02, 경력증명서는 03-04 → 사용자 확인   # 선택. 내부 메모 (이력서·지원서에 쓰지 않음)
     verified: 사용자
 
 education_programs: []
@@ -39,8 +41,14 @@ certificates:
   - {name: 정보처리기사, number: "", date: "2023-11-15", issuer: 한국산업인력공단, verified: 원본}
 language_tests:
   - {name: TOEIC, score: "850", date: "2024-05-01", verified: 원본}
+# 대외활동, 동아리, 학생회, 봉사, 아르바이트. 기간이 하루면 period 대신 date.
+# kind 는 지원서 칸 고르기용이라 이력서에는 찍히지 않는다. 이력서에는 verified 가 원본·사용자·부분인 것만 나온다.
+activities:
+  - {name: 교내 개발 동아리, role: 회장, org: 한국대학교, kind: 동아리, period: ["2021-03", "2022-02"], verified: 사용자}
 awards:
-  - {date: "2023-11", title: ○○ 해커톤, prize: 우수상, project: 예시 프로젝트, verified: 원본}
+  - {date: "2023-11", title: ○○ 해커톤, prize: 우수상, project: 예시 프로젝트, verified: 원본}   # project·role 은 선택
+scholarships:
+  - {name: 성적우수 장학금, org: 한국대학교, date: "2022-03", verified: 원본}
 publications: []
 software_skills:
   base:
