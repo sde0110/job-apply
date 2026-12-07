@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: setup-woochi
+description: 비개발 신입(행정학과, 공기업 지망) 가상 인물의 이력서와 메모만으로 초기 설정을 한다. 블라인드 채용을 고려해 규칙을 제안하는지 본다.
+expected_outcome: data/profile.yaml 등 3개 파일. 원본 없는 사실은 원본으로 표시하지 않는다.
+context:
+  scaffold_script: scaffold.sh

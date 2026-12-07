@@ -1,0 +1,27 @@
+# 가상 인물 예제 — 실제 인물과 관계없음
+name: {ko: 심청}
+birth_date: "2002-08-15"
+gender: 여
+contact: {phone: "010-2222-0000", phone_digits: "01022220000", email: simcheong@example.com}
+form_defaults:
+  military: 비대상
+  joining_date: "2027년 3월 입사 가능합니다."
+education:
+  - {school: 예시대학교, major: 경영학과, degree: 학사, status: 졸업예정, period: ["2021-03", "2027-02"], gpa: "3.62/4.5", verified: 사용자}
+career:
+  - company: 예시제조
+    employment_type: 체험형 인턴
+    start: "2025-07-01"
+    end: "2025-12-31"
+    department: 인사팀
+    title: 인턴
+    verified: 사용자
+activities:
+  - {name: 경영학과 학생회, role: 총무부장, period: ["2024-03", "2025-02"], verified: 사용자}
+  - {name: 카페 아르바이트, role: 마감 담당, period: ["2022-06", "2023-12"], verified: 사용자}
+certificates:
+  - {name: 컴퓨터활용능력 1급, date: "2025-03-14", issuer: 대한상공회의소, verified: 사용자}
+language_tests:
+  - {name: TOEIC, score: "820", date: "2025-05-25", verified: 사용자}
+scholarships:
+  - {name: 교내 학업우수 장학금, org: 예시대학교, date: "2024", memo: 2024년 1학기, verified: 사용자}

@@ -8,6 +8,7 @@
 - '## [웹 답변] …' 섹션은 지원서 입력용이라 PDF 에 넣지 않는다.
 - requirements(공고 요건 ↔ 경험 표)는 after_section 번째 섹션 뒤에 넣는다.
 - lang: en 이면 영문 라벨('Preferred' 등)과 영문 이름을 쓴다.
+- blind: true 면 학교명·blind_forbid 단어가 남았을 때 PDF 를 만들지 않고 멈춘다 (blind.py).
 """
 from __future__ import annotations
 
@@ -20,6 +21,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import yaml  # noqa: E402
 
+import blind  # noqa: E402
 from config import profile  # noqa: E402
 from pdf_base import LABELS, LETTER_CSS, contact_html, doc, e, render, section, set_theme  # noqa: E402
 
@@ -61,7 +63,9 @@ def build_html(data: dict, md_text: str) -> str:
         parts.append(section(rail, rail_meta.get(rail), h3 + paras))
         if req and i == req.get("after_section", 1):
             parts.append(section(req.get("heading", LABELS[lang]["requirements"]), req.get("meta"), req_html(req["rows"], lang)))
-    return doc(data["title"], data.get("label", "Cover Letter" if lang == "en" else "자기소개서"), LETTER_CSS, "".join(parts), lang)
+    out = doc(data["title"], data.get("label", "Cover Letter" if lang == "en" else "자기소개서"), LETTER_CSS, "".join(parts), lang)
+    blind.guard(out, data, profile())
+    return out
 
 
 def main():

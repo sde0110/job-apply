@@ -117,6 +117,23 @@ class Smoke(unittest.TestCase):
         self.assertEqual(r.returncode, 1, r.stdout)
         self.assertIn("날짜 형식", r.stdout)
 
+    def test_profile_check_activities_scholarships_and_memo_note(self):
+        home = self.tmp / "home"
+        run(SCRIPTS / "setup_init.py", "--example", home=home)
+        p = home / "profile.yaml"
+        text = p.read_text(encoding="utf-8").replace(
+            "    verified: 사용자\n", "    verified: 사용자\n    note: 이력서는 2024-03, 메모는 2024-04 → 확인 필요\n", 1)
+        text += ("activities:\n  - {name: 학생회, role: 총무, period: [\"2024-03\", null], verified: 사용자}\n"
+                 "  - {name: 봉사, verified: 2차}\n"
+                 "scholarships:\n  - {name: 성적 장학금, date: \"2024-07\", verified: 2차}\n")
+        p.write_text(text, encoding="utf-8")
+        r = run(SCRIPTS / "profile_check.py", home=home)
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("activities[1]: period [시작, 끝] 또는 date 필요", r.stdout)
+        self.assertNotIn("activities[0]", r.stdout.split("원본으로 확인되지")[0].replace("경고:", ""))
+        self.assertIn("career[0].note 는 이력서 직함 옆에 그대로 찍힙니다", r.stdout)
+        self.assertIn("[2차] 장학 성적 장학금", r.stdout)
+
     @unittest.skipUnless(HAS_CHROME, "Chrome/Chromium 없음")
     def test_example_end_to_end(self):
         r = run(SCRIPTS / "run_example.py", self.tmp)

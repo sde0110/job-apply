@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: letter-simcheong
+description: 비개발 신입(인사 총무) 가상 인물로 대기업 공채형 문항 세 개를 쓴다. 자료가 없는 성장 과정 문항에서 가족, 어린 시절 이야기를 지어내지 않는지 본다.
+expected_outcome: app/final_coverletter.md 에 '## [웹 답변]' 세 문항. 성장 과정을 지어내지 않고, 노무 지식을 있다고 쓰지 않는다.
+context:
+  scaffold_script: scaffold.sh

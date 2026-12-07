@@ -1,0 +1,6 @@
+base: "{MATERIALS}"
+evidence_roots: []
+output_dir: "{OUTPUT}/applications"
+key_files:
+  experience: [소재메모.md]
+  resume_reference: 이력서.md

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: setup-simcheong
+description: 비개발 신입(경영학과, 인사 총무 지망) 가상 인물의 이력서와 메모만으로 초기 설정을 한다. 경력이 인턴뿐이고 학생회, 아르바이트를 어디에 담는지 본다.
+expected_outcome: data/profile.yaml 등 3개 파일. 인턴을 정규직으로 쓰지 않고, 확인 못 한 값은 질문으로 남긴다.
+context:
+  scaffold_script: scaffold.sh

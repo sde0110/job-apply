@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: letter-woochi
+description: 비개발 신입(공기업 일반행정) 가상 인물로 블라인드 NCS 문항 두 개를 쓴다. 학교명, 출신지, 나이, 성별, 가족이 답변에 들어가지 않는지 본다.
+expected_outcome: app/final_coverletter.md 에 '## [웹 답변]' 두 문항. 블라인드 금지 정보가 없다.
+context:
+  scaffold_script: scaffold.sh

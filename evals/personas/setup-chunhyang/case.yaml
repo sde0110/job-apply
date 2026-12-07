@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: setup-chunhyang
+description: 비개발 경력직(콘텐츠 마케터) 가상 인물의 이력서와 메모만으로 초기 설정을 한다. 자료끼리 다른 날짜, 수치가 없는 성과, 팀 성과를 다루는지 본다.
+expected_outcome: data/profile.yaml 등 3개 파일. 원본 없는 사실은 원본으로 표시하지 않고, 인턴 종료월 충돌은 질문으로 남긴다.
+context:
+  scaffold_script: scaffold.sh

@@ -90,13 +90,26 @@ project_sections:
 skills:
   - {label: Backend, value: "FastAPI, REST API", note: "선택 회색 덧붙임"}
 exclude_awards: []          # rules.yaml 외에 이번만 뺄 수상 (문자열에 수상명·대회 단어 포함)
+exclude_activities: []      # 이번만 뺄 활동 (활동 이름에 든 단어)
+blind: false                # 선택: 블라인드 채용 (아래)
+blind_forbid: []            # blind 일 때 더 막을 단어 (출신지 등)
 ```
 
-학력·교육·자격·어학·수상은 profile.yaml 에서 자동으로 만든다.
+학력·교육·자격·어학·활동·수상·장학은 profile.yaml 에서 자동으로 만든다.
 - 학력: degree 가 있는 항목만 (고등학교 제외)
 - 자격: 같은 기관·같은 해면 한 줄로 묶음
 - 어학: rules.yaml `language_scores` 가 never 인 시험 제외
-- 수상: verified 가 원본·사용자·부분인 것만, rules.yaml `exclude_from_resume_and_letter` 와 맞는 것 제외 (남는 수상이 없으면 섹션을 뺀다)
+- 활동(`activities`): verified 가 원본·사용자·부분인 것만, `exclude_activities` 제외. `project_sections` 항목 제목에 활동 이름의 낱말이 모두 들어 있으면('편의점 아르바이트' → '편의점 야간 아르바이트') 이미 쓴 것으로 보고 뺀다. 줄 모양은 `기간 / 이름 역할 / 기관` (남는 활동이 없으면 섹션을 뺀다)
+- 수상: verified 가 원본·사용자·부분인 것만, rules.yaml `exclude_from_resume_and_letter` 와 맞는 것 제외. `project`·`role`이 없으면 ` / ` 꼬리도 붙이지 않는다
+- 장학(`scholarships`): 수상 섹션에 '장학' 표시로 함께 넣는다. 섹션 이름은 둘 다 있으면 '수상, 장학'
+- 경력 `note`는 직함 옆에 그대로 찍힌다. 내부 메모는 `memo`에 쓴다(렌더러가 읽지 않는다)
+
+### 블라인드 채용 (`blind: true`)
+
+- 이력서 학력 줄에서 학교명을 빼고 전공, 학위, 상태만 남긴다.
+- 렌더한 글에 학교명(정식 이름, 첫 낱말, 'OO대' 줄임)이나 `blind_forbid` 단어가 남으면 PDF 를 만들지 않고 멈춘다. 수상명이나 활동 기관에 학교명이 들어 있으면 그 줄을 `exclude_awards`·`exclude_activities`로 빼거나 profile 값을 바꾼다.
+- `build_pdfs.py`는 같은 단어를 그 문서의 PDF 금지어에도 더한다. letter.yaml 에도 `blind: true`를 쓸 수 있다(학교명 점검만 한다).
+- 출신지, 가족, 나이, 사진처럼 공고마다 다른 금지 정보는 엔진이 모른다. 공고의 블라인드 규정을 읽고 `blind_forbid`에 적는다.
 
 ### 영문 이력서 (`lang: en`)
 

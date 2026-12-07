@@ -123,7 +123,7 @@ Your profile and rules are YAML files in `~/.job-apply/`; set `JOB_APPLY_HOME` t
 
 | File | Contents |
 |---|---|
-| `profile.yaml` | Personal details, education, career, certificates, test scores and awards, each with how it was verified |
+| `profile.yaml` | Personal details, education, career, certificates, test scores, activities (clubs, volunteering, part-time jobs), awards and scholarships, each with how it was verified |
 | `rules.yaml` | Which test scores to include, numbers to keep consistent, items to leave off the resume, consent scope, style rules and model letters |
 | `sources.yaml` | Folders with your records, and where results go |
 | `theme.yaml` | PDF theme |

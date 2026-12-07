@@ -177,6 +177,97 @@ class Awards(unittest.TestCase):
         self.assertNotIn("이차자료 경진대회", html)
 
 
+class NonDeveloperProfile(unittest.TestCase):
+    """비개발 직군 가상 인물 평가에서 나온 문제 (2026-12-01): 프로젝트 없는 수상, 활동·장학 칸, 블라인드, 경력 note."""
+
+    @staticmethod
+    def text(html: str) -> str:
+        import re
+
+        return re.sub(r"\s+", " ", re.sub(r"<style.*?</style>|<[^>]+>", " ", html, flags=re.S))
+
+    def setUp(self):
+        import copy
+
+        import yaml
+
+        from config import profile, rules
+
+        self.data = yaml.safe_load((SKILL / "examples" / "hong-gildong" / "application" / "resume.yaml").read_text(encoding="utf-8"))
+        self.prof = copy.deepcopy(profile())
+        self.rules = rules()
+
+    def html(self, data=None, prof=None):
+        import render_resume
+
+        return render_resume.Resume(data or self.data, prof or self.prof, self.rules).html()
+
+    def test_award_without_project_has_no_dangling_separator(self):
+        self.prof["awards"] = [{"date": "2022-11", "title": "대학생 광고 공모전", "prize": "장려상", "role": "카피", "verified": "사용자"},
+                               {"date": "2023-05", "title": "사내 아이디어 공모", "prize": "대상", "verified": "사용자"}]
+        t = self.text(self.html())
+        self.assertIn("대학생 광고 공모전 / 카피", t)
+        self.assertNotIn("/ ,", t)
+        self.assertRegex(t, r"사내 아이디어 공모(?! /)")
+
+    def test_activities_and_scholarships(self):
+        self.prof["activities"] = [
+            {"name": "경영학과 학생회", "role": "총무부장", "org": "한국대학교", "period": ["2024-03", "2025-02"], "verified": "사용자"},
+            {"name": "카페 아르바이트", "period": ["2022-06", None], "verified": "사용자"},
+            {"name": "미확인 봉사", "date": "2021-08", "verified": "2차"}]
+        self.prof["scholarships"] = [{"name": "학업우수 장학금", "date": "2024-07", "verified": "사용자"}]
+        t = self.text(self.html())
+        self.assertIn("활동", t)
+        self.assertIn("경영학과 학생회 총무부장 / 한국대학교", t)
+        self.assertIn("2022.06 현재 카페 아르바이트", t)
+        self.assertNotIn("미확인 봉사", t)
+        self.assertIn("수상, 장학", t)
+        self.assertIn("장학 학업우수 장학금", t)
+        self.assertNotIn("학업우수 장학금 /", t)
+        t = self.text(self.html(dict(self.data, exclude_activities=["아르바이트"])))
+        self.assertNotIn("카페 아르바이트", t)
+        sec = {"heading": "대외활동", "entries": [{"when": ["2024.03", "2025.02"], "title": "경영학과 학생회 총무부장", "text": "예산 정리"}]}
+        t = self.text(self.html(dict(self.data, project_sections=[sec])))
+        self.assertEqual(t.count("경영학과 학생회"), 1)  # project_sections 에 쓴 활동은 활동 섹션에 다시 넣지 않는다
+        self.assertIn("카페 아르바이트", t)
+
+    def test_blind_hides_school_and_blocks_leaks(self):
+        t = self.text(self.html(dict(self.data, blind=True)))
+        self.assertNotIn("한국대학교", t)
+        self.assertIn("산업공학과 / 학사 졸업", t)
+        self.prof["awards"].append({"date": "2021-12", "title": "한국대 총장배 토론대회", "prize": "대상", "verified": "사용자"})
+        with self.assertRaises(SystemExit) as cm:
+            self.html(dict(self.data, blind=True))
+        self.assertIn("한국대", str(cm.exception))
+        self.prof["awards"].pop()
+        with self.assertRaises(SystemExit) as cm:
+            self.html(dict(self.data, blind=True, blind_forbid=["예시물류"]))
+        self.assertIn("예시물류", str(cm.exception))
+
+    def test_blind_letter_and_pdf_forbid_words(self):
+        import yaml
+
+        import blind
+        import render_letter
+
+        app = SKILL / "examples" / "hong-gildong" / "application"
+        letter = yaml.safe_load((app / "letter.yaml").read_text(encoding="utf-8"))
+        md = (app / "final_coverletter.md").read_text(encoding="utf-8")
+        render_letter.build_html(dict(letter, blind=True), md)  # 예제 자기소개서에는 학교명이 없다
+        with self.assertRaises(SystemExit):
+            render_letter.build_html(dict(letter, blind=True), md + "\n\n## 학교 — 한국대학교에서 배운 것\n\n본문입니다.\n")
+        self.assertEqual(blind.terms({}, self.prof), [])
+        self.assertEqual(blind.terms({"blind": True, "blind_forbid": ["부산"]}, self.prof),
+                         ["Hankuk University", "부산", "한국대", "한국대학교"])
+
+    def test_career_note_is_printed(self):
+        self.prof["career"][0]["note"] = "학점연계 인턴십"
+        self.prof["career"][0]["memo"] = "내부 메모는 찍히지 않는다"
+        t = self.text(self.html())
+        self.assertIn("학점연계 인턴십", t)
+        self.assertNotIn("내부 메모", t)
+
+
 class Separators(unittest.TestCase):
     """엔진이 만드는 구분자는 가운뎃점 대신 ' / '와 ', ' (사용자 결정 2026-11-22)."""
 

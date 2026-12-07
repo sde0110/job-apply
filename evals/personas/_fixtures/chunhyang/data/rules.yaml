@@ -1,0 +1,16 @@
+defaults: {scope: 문안 작성, humanize: always, pdf_check: always, register: 합니다체, submit: never}
+language_scores: {TOEIC: never}
+fixed_metrics:
+  - {topic: 인스타그램 팔로워, use: "약 1.2만 → 3.5만 (2023.03~2024.06, 팀 성과)", why: 인사이트 캡처 기준}
+exclude_from_resume_and_letter: []
+never_claim_without_new_evidence: []
+consent: {required: check, optional_collection: ask, sensitive_required: ask, third_party: never}
+experience_questions: {product_trial: ask}
+style:
+  examples: []
+  middle_dot: error
+  team_size: error
+  bracket_heading: error
+  long_paragraph: 350
+  tech_list: 0
+  humanize_min_change: 3
