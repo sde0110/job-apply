@@ -167,7 +167,7 @@ PDF 데이터 형식과 디자인 규칙은 `references/pdf.md`에 있다.
 
 ## 7. 지원서 입력
 
-양식별 요령과 공통 절차(입력 계획 → 입력 → 점검 → 대조)는 `references/form-adapters.md`를 먼저 읽는다. 입력 전에 지원 폴더에 `form_plan.yaml`을 쓰고, 입력 후 `scripts/browser/inspect.js`·`hashes.js` 결과를 `scripts/form_check.py`로 대조해 모두 일치할 때까지 고친다.
+양식별 요령과 공통 절차(입력 계획 → 입력 → 점검 → 대조)는 `references/form-adapters.md`를 먼저 읽는다. 사용자 데이터 폴더에 `form-adapters.md`(지원한 회사 사이트별 메모)가 있으면 함께 읽는다. 새로 알게 된 요령은 회사가 드러나면 사용자 데이터 폴더 쪽에, 어느 사이트에나 통하면 references 쪽에 적는다. 입력 전에 지원 폴더에 `form_plan.yaml`을 쓰고, 입력 후 `scripts/browser/inspect.js`·`hashes.js` 결과를 `scripts/form_check.py`로 대조해 모두 일치할 때까지 고친다.
 
 **알림창 (alert·confirm)** — 뜨면 탭이 멈춰 브라우저 도구가 모두 응답하지 않는다.
 

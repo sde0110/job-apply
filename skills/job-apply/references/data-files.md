@@ -10,6 +10,7 @@
 | rules.yaml | 아니오 (없으면 엔진 기본: 입력 및 임시저장, 윤문·PDF 검증은 요청 시) | `templates/data/rules.example.yaml` |
 | theme.yaml | 아니오 (없으면 neutral) | `templates/data/theme.example.yaml` — `preset` + 덮어쓸 `colors` |
 | portfolio.yaml | 아니오 | `scripts/render_portfolio.py` 머리말 |
+| form-adapters.md | 아니오 | 지원한 회사 사이트별 입력 메모. 스킬이 `references/form-adapters.md`와 함께 읽는다 |
 
 ## 원칙
 
