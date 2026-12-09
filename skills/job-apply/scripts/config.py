@@ -79,6 +79,11 @@ def rules() -> dict:
     return load("rules.yaml", required=False)
 
 
+def hidden_links() -> set[str]:
+    """rules.yaml `hide_links: [github]` — PDF 연락처와 지원서 링크 칸에 넣지 않을 profile.links 키."""
+    return {str(k).strip().lower() for k in rules().get("hide_links") or []}
+
+
 def theme() -> dict:
     return load("theme.yaml", required=False)
 

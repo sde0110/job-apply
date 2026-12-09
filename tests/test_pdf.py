@@ -317,3 +317,23 @@ class AutoForbid(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HideLinks(unittest.TestCase):
+    """rules.yaml hide_links: [github] 면 이력서·자기소개서(contact_html)와 포트폴리오 연락처에서 GitHub 를 뺀다."""
+
+    def test_github_hidden_everywhere(self):
+        from unittest import mock
+
+        import config
+        import render_portfolio
+
+        self.assertIn("github.com/example", pdf_base.contact_html())
+        self.assertIn("github.com/example", render_portfolio.Builder({}).contact)
+        with mock.patch.object(config, "rules", return_value={"hide_links": ["GitHub"]}):
+            html = pdf_base.contact_html()
+            self.assertNotIn("github.com", html)
+            self.assertIn("example.dev", html)  # portfolio 는 남는다
+            contact = render_portfolio.Builder({}).contact
+            self.assertNotIn("github", contact)
+            self.assertNotIn("|", contact)

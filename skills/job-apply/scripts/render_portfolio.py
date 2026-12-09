@@ -24,7 +24,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import yaml  # noqa: E402
 
-from config import data_home, profile  # noqa: E402
+from config import data_home, hidden_links, profile  # noqa: E402
 from pdf_base import PORTFOLIO_CSS, doc, e, render, set_theme  # noqa: E402
 
 
@@ -36,8 +36,8 @@ class Builder:
             sys.exit(f"portfolio.yaml 의 site 는 http(s):// 주소여야 합니다: {self.site}")
         self.images = Path(os.path.expanduser(data.get("images", "."))).resolve()
         p = profile()
-        github = p.get("links", {}).get("github", "").replace("https://", "")
-        self.contact = f'{e(p["contact"]["email"])} &nbsp;|&nbsp; {e(github)}'
+        github = "" if "github" in hidden_links() else p.get("links", {}).get("github", "").replace("https://", "")
+        self.contact = e(p["contact"]["email"]) + (f" &nbsp;|&nbsp; {e(github)}" if github else "")
         self.name = p["name"]["ko"]
 
     def url(self, slug: str) -> str:
