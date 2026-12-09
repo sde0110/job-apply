@@ -165,7 +165,7 @@ claude plugin eval . --scaffold --allow-tools Write Edit --runs 1   # 글쓰기 
 ```
 
 - PDF와 테스트 양식 테스트에는 Chrome이 필요합니다(없으면 건너뜁니다). 컨테이너처럼 Chrome 샌드박스를 못 쓰는 곳에서는 `JOB_APPLY_CHROME_FLAGS=--no-sandbox`를 설정하세요.
-- 새 채용 플랫폼에서 확인한 입력 요령은 [form-adapters.md](skills/job-apply/references/form-adapters.md)에 더해 주세요. 실제 사이트의 코드나 화면은 저장소에 복제하지 마세요.
+- 새 채용 플랫폼에서 확인한 입력 요령은 [form-adapters.md](skills/job-apply/references/form-adapters.md)에 더해 주세요. 어디 지원했는지 드러나는 회사 사이트 메모는 사용자 데이터 폴더의 `form-adapters.md`에 두세요. 실제 사이트의 코드나 화면은 저장소에 복제하지 마세요.
 - 이슈와 PR에 실제 이력서, 연락처, 지원서 내용을 올리지 마세요. 재현은 가상 인물 예제로 부탁드립니다.
 - 변경 기록은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
 
