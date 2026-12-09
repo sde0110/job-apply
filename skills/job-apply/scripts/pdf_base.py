@@ -16,7 +16,7 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from config import ASSETS, profile, theme  # noqa: E402
+from config import ASSETS, hidden_links, profile, theme  # noqa: E402
 
 import yaml  # noqa: E402
 
@@ -293,8 +293,9 @@ def contact_html() -> str:
     links = p.get("links", {})
     rows = [("PHONE", e(p["contact"]["phone"]), True),
             ("EMAIL", f'<a href="mailto:{e(p["contact"]["email"])}">{e(p["contact"]["email"])}</a>', False)]
+    hidden = hidden_links()
     for key, label in (("github", "GITHUB"), ("portfolio", "PORTFOLIO")):
-        if links.get(key):
+        if links.get(key) and key not in hidden:
             url = links[key]
             rows.append((label, f'<a href="{e(url)}">{e(url.replace("https://", "").replace("http://", ""))}</a>', False))
     body = "".join(

@@ -11,6 +11,7 @@ language_scores:            # 시험 이름: never / always / include_unless_exp
 
 fixed_metrics: []           # - {topic: …, use: "…", why: …}
 exclude_from_resume_and_letter: []
+hide_links: []              # 이력서, 자기소개서, 포트폴리오 PDF 연락처와 지원서 링크 칸에서 뺄 profile.links 키 (예: [github])
 never_claim_without_new_evidence: []
 
 consent:                    # check / never / ask

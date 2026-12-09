@@ -96,6 +96,7 @@ blind_forbid: []            # blind 일 때 더 막을 단어 (출신지 등)
 ```
 
 학력·교육·자격·어학·활동·수상·장학은 profile.yaml 에서 자동으로 만든다.
+- 연락처: 전화, 이메일, profile.links 의 github·portfolio. rules.yaml `hide_links` 에 있는 키는 뺀다 (이력서, 자기소개서, 포트폴리오 공통)
 - 학력: degree 가 있는 항목만 (고등학교 제외)
 - 자격: 같은 기관·같은 해면 한 줄로 묶음
 - 어학: rules.yaml `language_scores` 가 never 인 시험 제외
